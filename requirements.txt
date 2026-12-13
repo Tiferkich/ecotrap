@@ -1,0 +1,19 @@
+# Версии зафиксированы по среде, на которой собран прототип:
+# Python 3.12, Windows. torch и torchvision приходят как зависимости
+# ultralytics; на Windows это CPU-сборка, отдельно их ставить не нужно.
+
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+jinja2==3.1.6
+python-multipart==0.0.34
+pillow==13.0.0
+pyyaml==6.0.4
+requests==2.34.2
+matplotlib==3.11.2
+numpy==2.5.5
+tzdata==2026.6
+ultralytics==8.4.236
+
+# тесты
+pytest==9.2.0
+httpx==0.29.0

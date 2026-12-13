@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Настройки правил</h1>
+    <p class="muted">
+      Файл <code>config/rules.yaml</code>. После сохранения правила перечитываются
+      при следующей проверке, перезапуск не нужен.
+    </p>
+  </div>
+</section>
+
+{% if saved %}
+  <div class="flash ok">Сохранено. Прошлая версия лежит в <code>data/backups/</code>.</div>
+{% endif %}
+{% if checked is not none %}
+  <div class="flash ok">Проверка выполнена. Новых алертов: {{ checked }}.</div>
+{% endif %}
+{% if check_error %}
+  <div class="flash error">Проверка не выполнена: в файле ошибка, исправьте и сохраните заново.</div>
+{% endif %}
+{% if error and not saved %}
+  <div class="flash error">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/settings" class="panel">
+  <textarea name="rules_text" rows="32" spellcheck="false">{{ rules_text }}</textarea>
+  <div class="row">
+    <button class="button" type="submit">Сохранить</button>
+    <span class="muted small">Проверка схемы идёт до записи: битый YAML не сохранится.</span>
+  </div>
+</form>
+
+<form method="post" action="/settings/check" class="panel">
+  <p class="muted small">
+    Прогнать правила по накопленной истории прямо сейчас. Фоном это и так
+    выполняется раз в 10 минут.
+  </p>
+  <button class="button ghost" type="submit">Проверить правила</button>
+</form>
+
+{% if current %}
+  <section class="panel">
+    <h2>Что действует сейчас</h2>
+    <table class="table">
+      <thead>
+        <tr><th>Правило</th><th>Параметры</th><th>Кулдаун</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Человек и техника в зоне</td>
+          <td class="muted small">
+            {{ 'включено' if current.person.enabled else 'выключено' }};
+            порог {{ current.person.min_confidence }};
+            классы: {{ current.person.classes | sort | join(', ') }};
+            зоны: {{ current.person.zones | sort | join(', ') }}
+          </td>
+          <td class="muted small">{{ current.person.cooldown_minutes }} мин</td>
+        </tr>
+        <tr>
+          <td>Новый вид на камере</td>
+          <td class="muted small">
+            {{ 'включено' if current.new_species.enabled else 'выключено' }};
+            окно {{ current.new_species.days }} дн.
+          </td>
+          <td class="muted small">{{ current.new_species.cooldown_minutes }} мин</td>
+        </tr>
+        <tr>
+          <td>Вид не появлялся</td>
+          <td class="muted small">
+            {{ 'включено' if current.species_absent.enabled else 'выключено' }};
+            виды: {{ current.species_absent.species | join(', ') }};
+            порог {{ current.species_absent.days }} дн.
+          </td>
+          <td class="muted small">{{ current.species_absent.cooldown_minutes }} мин</td>
+        </tr>
+        <tr>
+          <td>Ночная активность</td>
+          <td class="muted small">
+            {{ 'включено' if current.night.enabled else 'выключено' }};
+            окно {{ current.night.night_start }}:00–{{ current.night.night_end }}:00;
+            рост в {{ current.night.factor }} раза;
+            минимум {{ current.night.min_events }} событий
+          </td>
+          <td class="muted small">{{ current.night.cooldown_minutes }} мин</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+{% endif %}
+{% endblock %}

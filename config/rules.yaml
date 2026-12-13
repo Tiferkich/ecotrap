@@ -1,0 +1,44 @@
+# Правила алертов. После правки файла перезапуск не нужен:
+# настройки перечитываются перед каждой проверкой.
+#
+# cooldown_minutes — сколько минут не повторять алерт с тем же отпечатком
+# (правило + камера + класс). Иначе за ночь с человеком в кадре
+# придёт двести одинаковых сообщений.
+
+cooldown_minutes:
+  person_in_zone: 30
+  new_species: 720
+  species_absent: 1440
+  night_activity: 720
+
+person_in_zone:
+  enabled: true
+  min_confidence: 0.45
+  # Что считать нарушением: человек и техника.
+  classes: [person, car, truck, motorcycle, bicycle]
+  # Алертить только в охраняемой зоне. Для буферной добавьте buffer.
+  zones: [protected]
+  severity: high
+
+new_species:
+  enabled: true
+  # «Впервые за N дней на этой камере».
+  days: 30
+  severity: medium
+
+species_absent:
+  enabled: true
+  # Вид, за которым следим. Модель COCO знает только эти 10 животных.
+  species: [bear]
+  days: 14
+  severity: high
+
+night_activity:
+  enabled: true
+  night_start: 21
+  night_end: 6
+  window_days: 14
+  baseline_days: 14
+  factor: 3.0
+  min_events: 5
+  severity: medium

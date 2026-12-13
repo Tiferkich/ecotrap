@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Загрузка кадров</h1>
+    <p class="muted">Можно перетащить сразу пачку — модель обработает каждый файл.</p>
+  </div>
+</section>
+
+{% if cameras %}
+  <form class="panel upload" method="post" action="/upload" enctype="multipart/form-data">
+    <label>Камера
+      <select name="camera_id" required>
+        {% for camera in cameras %}
+          <option value="{{ camera.id }}">{{ camera.name }} ({{ camera.zone | zone_ru }} зона)</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div class="dropzone" id="dropzone">
+      <input id="file-input" type="file" name="files" accept="image/*" multiple hidden>
+      <p>
+        Перетащите сюда кадры или
+        <button type="button" class="link" id="pick-files">выберите файлы</button>
+      </p>
+      <p class="muted small">
+        JPG, PNG, BMP, WEBP, TIFF. До {{ settings.upload_limit_mb }} МБ на файл.
+        Повторно загруженные кадры отсеиваются по хешу.
+      </p>
+      <ul class="file-list" id="file-list"></ul>
+    </div>
+
+    <div>
+      <button class="button" type="submit">Обработать</button>
+    </div>
+  </form>
+{% else %}
+  <div class="panel">
+    <h2>Нет активных камер</h2>
+    <p class="muted">
+      Добавьте камеру в <code>config/cameras.yaml</code> и перезапустите приложение.
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

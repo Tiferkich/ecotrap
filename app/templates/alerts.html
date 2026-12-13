@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Алерты</h1>
+    <p class="muted">Сработки правил. Закрытые остаются в журнале, но не мешают.</p>
+  </div>
+  <div class="tabs">
+    <a href="/alerts" class="{{ 'active' if status == 'active' else '' }}">Активные ({{ counts.open }})</a>
+    <a href="/alerts?status=all" class="{{ 'active' if status == 'all' else '' }}">Все ({{ counts.total }})</a>
+  </div>
+</section>
+
+{% if rows %}
+  <section class="panel">
+    <table class="table">
+      <thead>
+        <tr><th>Время</th><th>Важность</th><th>Сообщение</th><th>Камера</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for alert in rows %}
+          <tr class="{{ 'acked' if alert.acknowledged else '' }}">
+            <td class="muted small">{{ alert.created_at | dt }}</td>
+            <td><span class="severity {{ alert.severity }}">{{ alert.severity | severity_ru }}</span></td>
+            <td>
+              {{ alert.message }}
+              {% if alert.image_id %}· <a href="/detections/{{ alert.image_id }}">кадр</a>{% endif %}
+            </td>
+            <td class="muted small">{{ alert.camera_name or '—' }}</td>
+            <td>
+              {% if not alert.acknowledged %}
+                <form method="post" action="/alerts/{{ alert.id }}/ack">
+                  <input type="hidden" name="status" value="{{ status }}">
+                  <button class="button ghost small" type="submit">принял</button>
+                </form>
+              {% else %}
+                <span class="muted small">закрыт</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if status == 'active' and counts.open %}
+    <form method="post" action="/alerts/ack-all">
+      <button class="button" type="submit">Принять все</button>
+    </form>
+  {% endif %}
+{% else %}
+  <p class="empty">
+    {% if status == 'active' %}
+      Активных алертов нет — это хорошая новость.
+    {% else %}
+      Журнал пуст: правила ещё ни разу не срабатывали.
+    {% endif %}
+  </p>
+{% endif %}
+{% endblock %}

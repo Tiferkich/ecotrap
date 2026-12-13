@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="/">
+    Фотоловушка
+    <span>мониторинг камер-ловушек</span>
+  </a>
+  <nav>
+    {% set nav_items = [
+      ('dashboard', '/', 'Дашборд'),
+      ('detections', '/detections', 'Кадры'),
+      ('upload', '/upload', 'Загрузка'),
+      ('alerts', '/alerts', 'Алерты'),
+      ('cameras', '/cameras', 'Камеры'),
+      ('settings', '/settings', 'Настройки')
+    ] %}
+    {% for key, href, label in nav_items %}
+      <a href="{{ href }}" class="{{ 'active' if page == key else '' }}">{{ label }}</a>
+    {% endfor %}
+    {% if open_alerts %}
+      <span class="nav-alert" title="открытые алерты">{{ open_alerts }}</span>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  Учебный прототип · YOLOv8n (COCO) · фото: iNaturalist и Wikimedia Commons
+</footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Кадр #{{ image.id }}</h1>
+    <p class="muted">{{ image.taken_at | dt }} · {{ image.camera_name or image.camera_id }}</p>
+  </div>
+  <a class="button ghost" href="/detections">← ко всем кадрам</a>
+</section>
+
+<div class="detail">
+  <figure class="detail-image">
+    <img src="/media/{{ image.path }}" alt="кадр {{ image.id }}">
+  </figure>
+
+  <aside class="panel">
+    <h2>Что известно</h2>
+    <dl>
+      <dt>Время</dt><dd>{{ image.taken_at | dt }}</dd>
+      <dt>Источник времени</dt><dd>{{ image.time_source | time_source_ru }}</dd>
+      <dt>Камера</dt><dd>{{ image.camera_name or image.camera_id }}</dd>
+      <dt>Зона</dt><dd>{{ image.camera_zone | zone_ru }}</dd>
+      <dt>Размер</dt><dd>{{ image.width }} × {{ image.height }}</dd>
+      <dt>Детекций</dt><dd>{{ image.n_detections }}</dd>
+      {% if image.credit %}
+        <dt>Автор</dt><dd>{{ image.credit }}</dd>
+      {% endif %}
+      {% if image.license %}
+        <dt>Лицензия</dt><dd>{{ image.license }}</dd>
+      {% endif %}
+      {% if image.source_url %}
+        <dt>Источник</dt><dd><a href="{{ image.source_url }}" rel="noreferrer">оригинал</a></dd>
+      {% endif %}
+    </dl>
+
+    {% if alerts %}
+      <h2 style="margin-top:18px">Алерты по кадру</h2>
+      <ul class="alert-list">
+        {% for alert in alerts %}
+          <li class="alert-item">
+            <span class="alert-stripe {{ alert.severity }}"></span>
+            <span class="alert-text">{{ alert.message }}</span>
+            <span class="alert-meta">{{ alert.created_at | dt }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </aside>
+</div>
+
+<section class="panel">
+  <h2>Что нашла модель</h2>
+  {% if detections %}
+    <table class="table">
+      <thead>
+        <tr><th>Класс</th><th>Группа</th><th>Уверенность</th><th>Рамка (x1, y1, x2, y2)</th></tr>
+      </thead>
+      <tbody>
+        {% for detection in detections %}
+          <tr>
+            <td>{{ detection.class_ru }}</td>
+            <td class="muted">{{ detection.group_name | group_ru }}</td>
+            <td>{{ '%.0f'|format(detection.confidence * 100) }}%</td>
+            <td class="muted small">{{ detection.x1 }}, {{ detection.y1 }}, {{ detection.x2 }}, {{ detection.y2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">
+      Ничего не найдено. Для фотоловушки это нормальный результат:
+      пустых кадров обычно больше половины.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

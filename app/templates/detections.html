@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Кадры</h1>
+    <p class="muted">Все снимки с камер: что нашла модель и когда это было.</p>
+  </div>
+  <a class="button ghost" href="/export/detections.csv">Выгрузить CSV</a>
+</section>
+
+<form class="filters" method="get" action="/detections">
+  <label>Камера
+    <select name="camera">
+      <option value="">все</option>
+      {% for camera in cameras %}
+        <option value="{{ camera.id }}" {{ 'selected' if q.camera == camera.id else '' }}>{{ camera.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Группа
+    <select name="group">
+      {% for value, label in groups %}
+        <option value="{{ value }}" {{ 'selected' if q.group == value else '' }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Вид
+    <select name="species">
+      <option value="">все</option>
+      {% for item in species_list %}
+        <option value="{{ item.class_name }}" {{ 'selected' if q.species == item.class_name else '' }}>{{ item.class_ru }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>С
+    <input type="date" name="date_from" value="{{ q.date_from }}">
+  </label>
+  <label>По
+    <input type="date" name="date_to" value="{{ q.date_to }}">
+  </label>
+  <button class="button" type="submit">Показать</button>
+  <a class="button ghost" href="/detections">Сбросить</a>
+</form>
+
+<p class="muted small">Найдено кадров: {{ total }}</p>
+
+{% if rows %}
+  <div class="gallery">
+    {% for row in rows %}
+      <a class="card" href="/detections/{{ row.id }}">
+        <img src="/media/{{ row.thumb }}" alt="" loading="lazy">
+        <div class="card-body">
+          <span class="species">{{ row.top_class_ru or 'без детекций' }}</span>
+          <span class="muted small">
+            {{ row.camera_name or row.camera_id }} · {{ row.n_detections }} дет.
+            {% if row.top_confidence %} · {{ '%.0f'|format(row.top_confidence * 100) }}%{% endif %}
+          </span>
+          <span class="muted small">{{ row.taken_at | dt }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if pages > 1 %}
+    {% set prefix = ('?' ~ base_query ~ '&') if base_query else '?' %}
+    <nav class="pager">
+      {% if page > 1 %}<a href="/detections{{ prefix }}page={{ page - 1 }}">← назад</a>{% endif %}
+      <span>страница {{ page }} из {{ pages }}</span>
+      {% if page < pages %}<a href="/detections{{ prefix }}page={{ page + 1 }}">вперёд →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <p class="empty">Ничего не нашлось. Снимите часть фильтров или загрузите кадры.</p>
+{% endif %}
+{% endblock %}

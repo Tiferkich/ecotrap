@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Сводка по базе</h1>
+    <p class="muted">Счётчики — за всё время, графики — за выбранный период.</p>
+  </div>
+  <div class="head-actions">
+    <div class="tabs">
+      {% for value, label in periods %}
+        <a href="/?days={{ value }}" class="{{ 'active' if days == value else '' }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <a class="button" href="/upload">Загрузить кадры</a>
+  </div>
+</section>
+
+{% if summary.images == 0 %}
+  <div class="panel">
+    <h2>База пока пуста</h2>
+    <p class="muted">
+      Загрузите кадры через форму или наполните демо-набором:
+      <code>.venv\Scripts\python.exe scripts/seed_demo.py</code>.
+      Скрипт возьмёт уже скачанные фото из <code>data/raw</code>.
+    </p>
+  </div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><span class="stat-value">{{ summary.images }}</span><span class="stat-label">кадров в базе</span></div>
+  <div class="stat accent"><span class="stat-value">{{ summary.animals }}</span><span class="stat-label">животных в кадре</span></div>
+  <div class="stat danger"><span class="stat-value">{{ summary.people_vehicles }}</span><span class="stat-label">людей и техники</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.empty }}</span><span class="stat-label">пустых кадров ({{ empty_share }}%)</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.species }}</span><span class="stat-label">видов животных</span></div>
+  <div class="stat warn"><span class="stat-value">{{ summary.open_alerts }}</span><span class="stat-label">открытых алертов</span></div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Активность по часам</h2><span class="muted small">{{ days_label }}</span></div>
+    <img class="chart" src="/chart/activity.png?days={{ days }}" alt="Активность по часам">
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Виды</h2><span class="muted small">{{ days_label }}</span></div>
+    <img class="chart" src="/chart/species.png?days={{ days }}" alt="Детекции по видам">
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Алерты</h2><a href="/alerts">все</a></div>
+    {% if alerts %}
+      <ul class="alert-list">
+        {% for alert in alerts %}
+          <li class="alert-item">
+            <span class="alert-stripe {{ alert.severity }}"></span>
+            <span class="alert-text">
+              {{ alert.message }}
+              {% if alert.image_id %}· <a href="/detections/{{ alert.image_id }}">кадр</a>{% endif %}
+            </span>
+            <span class="alert-meta">{{ alert.created_at | dt }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Открытых алертов нет.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Последние кадры</h2><a href="/detections">все</a></div>
+    {% if recent %}
+      <div class="mini-grid">
+        {% for row in recent %}
+          <a class="mini" href="/detections/{{ row.id }}">
+            <img src="/media/{{ row.thumb }}" alt="" loading="lazy">
+            <span>{{ row.top_class_ru or 'без детекций' }}{% if row.top_confidence %} · {{ '%.0f'|format(row.top_confidence * 100) }}%{% endif %}</span>
+            <span>{{ row.taken_at | dt }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Кадров пока нет.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

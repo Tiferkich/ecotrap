@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Обработка завершена</h1>
+    <p class="muted">Камера: {{ camera_name }} · заняло {{ elapsed }} с</p>
+  </div>
+  <a class="button ghost" href="/upload">Загрузить ещё</a>
+</section>
+
+<div class="stats">
+  <div class="stat accent"><span class="stat-value">{{ stats.processed }}</span><span class="stat-label">кадров обработано</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.detections }}</span><span class="stat-label">детекций</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.empty }}</span><span class="stat-label">пустых кадров</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.duplicates }}</span><span class="stat-label">дубликатов</span></div>
+  <div class="stat warn"><span class="stat-value">{{ stats.alerts }}</span><span class="stat-label">алертов</span></div>
+  <div class="stat danger"><span class="stat-value">{{ errors | length }}</span><span class="stat-label">не удалось</span></div>
+</div>
+
+{% if stats.by_class %}
+  <section class="panel">
+    <h2>Кого нашли</h2>
+    <div class="chips">
+      {% for name, count in stats.by_class | dictsort %}
+        <span class="chip">{{ name }} · {{ count }}</span>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if alerts %}
+  <section class="panel">
+    <h2>Новые алерты</h2>
+    <ul class="alert-list">
+      {% for alert in alerts %}
+        <li class="alert-item">
+          <span class="alert-stripe {{ alert.severity }}"></span>
+          <span class="alert-text">
+            {{ alert.message }}
+            {% if alert.image_id %}· <a href="/detections/{{ alert.image_id }}">кадр</a>{% endif %}
+          </span>
+          <span class="alert-meta">{{ alert.created_at | dt }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if errors %}
+  <section class="panel">
+    <h2>Не обработано</h2>
+    <ul class="muted">
+      {% for error in errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+<p>
+  <a class="button" href="/detections">Смотреть кадры</a>
+  <a class="button ghost" href="/">На дашборд</a>
+</p>
+{% endblock %}

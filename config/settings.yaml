@@ -1,0 +1,26 @@
+# Основные настройки приложения.
+# Пути можно указывать относительно корня проекта.
+app:
+  title: "Фотоловушка"
+  # Камера и iNaturalist пишут местное время, в базе всё хранится в UTC.
+  timezone: "Europe/Moscow"
+  upload_limit_mb: 25
+  host: "127.0.0.1"
+  port: 8000
+
+model:
+  # yolov8n.pt — быстрый вариант для CPU. Можно поставить yolov8s.pt или yolo11n.pt,
+  # если есть GPU и хочется точности.
+  name: "yolov8n.pt"
+  confidence: 0.35
+  iou: 0.45
+  imgsz: 640
+  # "cpu" или "0" (первая CUDA-карта)
+  device: "cpu"
+  max_side: 2048
+
+storage:
+  data_dir: "data"
+  db_path: "data/ecotrap.db"
+  cameras: "config/cameras.yaml"
+  rules: "config/rules.yaml"
